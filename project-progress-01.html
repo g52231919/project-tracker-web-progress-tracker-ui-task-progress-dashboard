@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>現場報工 — 專案進度</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+      color: #40566b;
+      background: #fff;
+      --grid: #dce4ec;
+      --header: #f4f6f9;
+      --summary: #edfbf5;
+      --green: #1d946e;
+    }
+
+    body {
+      margin: 0;
+      padding-block-start: clamp(24px, 4vw, 56px);
+      padding-inline: clamp(16px, 3vw, 56px);
+    }
+
+    main {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding-block-end: clamp(96px, 10vw, 144px);
+    }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    tr {
+      height: var(--progress-row-height, 72.4px);
+    }
+
+    th, td {
+      border: 1px solid var(--grid);
+      padding: 6px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 400;
+    }
+
+    thead {
+      background: var(--header);
+    }
+
+    .summary, .group {
+      background: var(--summary);
+    }
+
+    .group-nowrap {
+      white-space: nowrap;
+    }
+
+    .project.group-nowrap {
+      padding-inline: 2px;
+    }
+
+    .group-nowrap .mes-module-detail {
+      font-size: 14px;
+    }
+
+    .item {
+      padding-inline-start: 7px;
+      text-align: left;
+    }
+
+    .progress-table .item, .progress-table thead th:nth-child(3) {
+      font-size: 17px;
+    }
+
+    .progress-table .item-long {
+      font-size: 15px;
+    }
+
+    .date {
+      letter-spacing: -0.35px;
+      overflow-wrap: anywhere;
+    }
+
+    .completion {
+      color: var(--green);
+    }
+
+    .note {
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 53px;
+      box-sizing: border-box;
+      padding: 0 9px;
+      border: 1px solid #b4e8d1;
+      border-radius: 16px;
+      background: #ecfdf4;
+      color: var(--green);
+      font-size: 17px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .table-section + .table-section {
+      margin-block-start: 24px;
+    }
+
+    #page-2 {
+      --progress-row-height: 74.9px;
+    }
+
+    #page-2 .status {
+      min-height: 55px;
+    }
+
+    #page-3 table {
+      font-size: 16px;
+    }
+
+    #page-3 {
+      --progress-row-height: 61.2px;
+    }
+
+    #page-3 .project, #page-3 .note {
+      font-size: 11px;
+    }
+
+    .custom-summary, .custom-summary .group {
+      background: #edf7fc;
+    }
+
+    #page-3 .status {
+      min-height: 44px;
+      padding-inline: 8px;
+      border-radius: 13px;
+      font-size: 14px;
+    }
+
+    .status.status-pending {
+      border-color: #fad5ad;
+      background: #fff4e7;
+      color: #986023;
+    }
+
+    #page-4 table {
+      font-size: 17px;
+    }
+
+    #page-4 {
+      --progress-row-height: 63.8px;
+    }
+
+    #page-4 .status, #page-5 .status {
+      min-height: 46px;
+      padding-inline: 8px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    #page-5 table {
+      font-size: 16px;
+    }
+
+    #page-5 {
+      --progress-row-height: 62px;
+    }
+
+    #page-5 .project, #page-6 .project {
+      font-size: 11px;
+    }
+
+    #page-6 table {
+      font-size: 18px;
+    }
+
+    #page-6 {
+      --progress-row-height: 67.5px;
+    }
+
+    #page-6 .status {
+      min-height: 49px;
+      padding-inline: 6px;
+      border-radius: 15px;
+      font-size: 15px;
+    }
+
+    #page-6 .status-pending {
+      font-size: 12px;
+      white-space: normal;
+    }
+    .schedule-table {
+      width: 100%;
+      min-width: 0;
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 16px;
+    }
+
+    .schedule-table caption {
+      padding: 12px 0;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .schedule-table tr {
+      height: 48px;
+    }
+
+    .schedule-table .date {
+      width: 36%;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .schedule-table .training {
+      background: var(--summary);
+    }
+
+    .schedule-table .testing {
+      background: #edf7fc;
+    }
+
+    .progress-table th, .progress-table td {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 85rem) {
+      #page-1 .progress-table, #page-2 .progress-table {
+        font-size: 17px;
+      }
+
+      .progress-table .group-nowrap {
+        white-space: normal;
+      }
+
+      .progress-table .mes-module-detail {
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 70rem) {
+      .progress-table, .progress-table tbody {
+        display: block;
+      }
+
+      .progress-table colgroup {
+        display: none;
+      }
+
+      .progress-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+
+      .progress-table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+        height: auto;
+        padding: 14px;
+        border: 1px solid var(--grid);
+      }
+
+      .progress-table tr + tr {
+        margin-top: 8px;
+      }
+
+      .progress-table tbody + tbody {
+        margin-top: 16px;
+      }
+
+      .progress-table th, .progress-table td {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        text-align: left;
+      }
+
+      .progress-table th {
+        grid-column: 1 / -1;
+        font-weight: 600;
+      }
+
+      .progress-table .group {
+        background: transparent;
+      }
+
+      .progress-table td {
+        font-size: 14px;
+      }
+
+      .progress-table td::before {
+        content: attr(data-label) / "";
+        display: block;
+        margin-bottom: 4px;
+        color: #40566b;
+        font-size: 12px;
+      }
+
+      .progress-table .status {
+        text-align: center;
+      }
+
+      .progress-table .status-cell-wide {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="page-1" class="table-section" aria-label="階段一進度表">
+      <table class="progress-table" role="table" aria-label="現場報工階段一進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁7項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="8" class="group">現場</th>
+            <th role="rowheader" scope="rowgroup" rowspan="8" class="group group-nowrap">一、現場報工<br>&nbsp;- 基本維護</th>
+            <th role="rowheader" scope="row" class="item">階段一彙總（全7項）</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">08/18~09/24</td>
+            <td role="cell" data-label="開發完成" class="note">主檔與PDA均已完成；<br>PDA於11/30完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成7/7項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 廠區機台模組</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">08/20、09/02</td>
+            <td role="cell" data-label="開發完成" class="completion">09/03</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 工單主檔（ERP）</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">09/08、09/11</td>
+            <td role="cell" data-label="開發完成" class="completion">09/14</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. 工單途程主檔（ERP）</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">09/21</td>
+            <td role="cell" data-label="開發完成" class="completion">09/21</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">4. 工作中心主檔（ERP）</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">08/20</td>
+            <td role="cell" data-label="開發完成" class="completion">08/26</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">5. 支號/批量報工設定</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">08/18</td>
+            <td role="cell" data-label="開發完成" class="completion">08/26</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">6. 工作中心工時蒐集設定</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">08/20</td>
+            <td role="cell" data-label="開發完成" class="completion">08/26</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">7. 內外研報工（PDA）</th>
+            <td role="cell" data-label="時程區間" class="date">09/29~10/02</td>
+            <td role="cell" data-label="討論時間" class="date">09/30</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-2" class="table-section" aria-label="階段二進度表">
+      <table class="progress-table" role="table" aria-label="現場報工階段二進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁7項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="8" class="group">現場</th>
+            <th role="rowheader" scope="rowgroup" rowspan="8" class="group group-nowrap">二、現場報工<br>&nbsp;- 作業</th>
+            <th role="rowheader" scope="row" class="item">階段二彙總（全7項）</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/02、09/18</td>
+            <td role="cell" data-label="開發完成" class="note">單機與BOX均已完成；<br>BOX於11/30完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成7/7項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 單機報工 - 機台首頁</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/02</td>
+            <td role="cell" data-label="開發完成" class="completion">09/07</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 單機報工 - 生產投入</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/07</td>
+            <td role="cell" data-label="開發完成" class="completion">09/07</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. 單機報工 - 生產回報</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/18</td>
+            <td role="cell" data-label="開發完成" class="completion">09/21</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">4. 單機報工 - 暫停回報</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/18</td>
+            <td role="cell" data-label="開發完成" class="completion">09/21</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">5. 單機報工 - ESOP查看</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/24</td>
+            <td role="cell" data-label="開發完成" class="completion">09/24</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">6. 包裝回報</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/24</td>
+            <td role="cell" data-label="開發完成" class="completion">09/24</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">7. 內外研報工（BOX）</th>
+            <td role="cell" data-label="時程區間" class="date">10/05~10/08</td>
+            <td role="cell" data-label="討論時間" class="date">09/30</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-3" class="table-section" aria-label="QMS 進度表">
+      <table class="progress-table" role="table" aria-label="QMS 品質管理專案進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁9項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="4" class="group group-nowrap project">QMS<br>（品質管理）</th>
+            <th role="rowheader" scope="rowgroup" rowspan="4" class="group">QMS標準功能</th>
+            <th role="rowheader" scope="row" class="item">標準功能彙總（全3項）</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間">已完成訪談</td>
+            <td role="cell" data-label="開發完成" class="note">製程檢驗設定 · 製程檢驗12/02完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成2/3項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 一、製程檢驗 - 1.製程檢驗設定</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">11/25</td>
+            <td role="cell" data-label="開發完成" class="completion">12/02</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 一、製程檢驗 - 2.製程檢驗</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">11/25</td>
+            <td role="cell" data-label="開發完成" class="completion">12/02</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. 二、報表管理 - 1.製程檢驗報表</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">尚未討論</span></td>
+          </tr>
+        </tbody>
+        <tbody role="rowgroup">
+          <tr role="row" class="custom-summary">
+            <th role="rowheader" scope="rowgroup" rowspan="7" class="group group-nowrap project">QMS<br>（品質管理）</th>
+            <th role="rowheader" scope="rowgroup" rowspan="7" class="group">QMS客製化項目</th>
+            <th role="rowheader" scope="row" class="item">客製化項目彙總（全6項）</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="note">5項於12/11完成 · 成品檢驗11/27完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成6/6項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 串接銀泰MSA系統</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">10/23</td>
+            <td role="cell" data-label="開發完成" class="completion">12/11</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 導測</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">10/23</td>
+            <td role="cell" data-label="開發完成" class="completion">12/11</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. 扭測</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">10/23</td>
+            <td role="cell" data-label="開發完成" class="completion">12/11</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">4. 噪音測試</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">10/23</td>
+            <td role="cell" data-label="開發完成" class="completion">12/11</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">5. 精度表</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">10/23</td>
+            <td role="cell" data-label="開發完成" class="completion">12/11</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">6. 成品檢驗</th>
+            <td role="cell" data-label="時程區間" class="date">11/16~12/11</td>
+            <td role="cell" data-label="討論時間" class="date">11/18</td>
+            <td role="cell" data-label="開發完成" class="completion">11/27</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-4" class="table-section" aria-label="委外與報表管理進度表">
+      <table class="progress-table" role="table" aria-label="委外與報表管理進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁6項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="3" class="group">委外</th>
+            <th role="rowheader" scope="rowgroup" rowspan="3" class="group">三、委外作業管理Web</th>
+            <th role="rowheader" scope="row" class="item">委外管理與報表管理彙總（共6項）</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間" class="date">10/01、11/16</td>
+            <td role="cell" data-label="開發完成" class="note">整體6項完成；包裝APP於11/30完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成6/6項（委外整體）</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 委外出貨單</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">10/01</td>
+            <td role="cell" data-label="開發完成" class="completion">10/16</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 委外收貨</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">10/01</td>
+            <td role="cell" data-label="開發完成" class="completion">11/04</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+        <tbody role="rowgroup">
+          <tr role="row" class="custom-summary">
+            <th role="rowheader" scope="rowgroup" rowspan="4" class="group">委外</th>
+            <th role="rowheader" scope="rowgroup" rowspan="4" class="group">四、委外包裝APP</th>
+            <th role="rowheader" scope="row" class="item">委外包裝APP（3項）</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間" class="date">11/16</td>
+            <td role="cell" data-label="開發完成" class="completion">3項於11/30完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成3/3項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 委外入庫包裝 - 委外拆包</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">11/16</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. 委外出貨單作業 - 委外揀貨</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">11/16</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. 委外出貨單作業 - 委外裝箱</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">11/16</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="2" class="group">委外</th>
+            <th role="rowheader" scope="rowgroup" rowspan="2" class="group">五、報表管理Web</th>
+            <th role="rowheader" scope="row" class="item">報表管理Web（1項）</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間" class="date">10/01</td>
+            <td role="cell" data-label="開發完成" class="completion">11/04</td>
+            <td role="cell" data-label="狀態"><span class="status">—</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. 工單委外狀況報表</th>
+            <td role="cell" data-label="時程區間" class="date">10/12~11/30</td>
+            <td role="cell" data-label="討論時間">10/01</td>
+            <td role="cell" data-label="開發完成" class="completion">11/04</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-5" class="table-section" aria-label="MES 現場管理客製化項目（1/2）進度表">
+      <table class="progress-table" role="table" aria-label="MES 現場管理客製化項目（1/2）進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁9項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="10" class="group group-nowrap project">MES<br>（現場管理）</th>
+            <th role="rowheader" scope="rowgroup" rowspan="10" class="group group-nowrap">MES現場管理<br><span class="mes-module-detail">&nbsp;- 客製化項目（1/2）</span></th>
+            <th role="rowheader" scope="row" class="item">彙總：第1～9項</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="note">2項已完成；派工單12/02完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成2/9項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">1. （6-製程流量管制表）依據討論，<br>更換為：外包商比例派工表</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">2. （13-大小螺帽標籤（螺帽分類））</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">轉熱處理工站參數記錄</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">3. （16-途程表）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">4. （19-月交期達成率報表）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">5. （20-未完工明細表）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">6. （21-報量檢核表）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">7. （22-未結派工單）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">已完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">8. （24-派工單）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">12/02</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">9. （25-個人生產日報表）績效報表</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending">待需求訪談</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-6" class="table-section" aria-label="MES 現場管理客製化項目（2/2）進度表">
+      <table class="progress-table" role="table" aria-label="MES 現場管理客製化項目（2/2）進度">
+        <colgroup>
+          <col style="width: 6.50%">
+          <col style="width: 13.30%">
+          <col style="width: 24.02%">
+          <col style="width: 10.28%">
+          <col style="width: 10.28%">
+          <col style="width: 17.52%">
+          <col style="width: 18.10%">
+        </colgroup>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">專案</th>
+            <th role="columnheader" scope="col">模組分類</th>
+            <th role="columnheader" scope="col">執行作業項目（本頁8項）</th>
+            <th role="columnheader" scope="col">時程區間</th>
+            <th role="columnheader" scope="col">討論時間</th>
+            <th role="columnheader" scope="col">開發完成</th>
+            <th role="columnheader" scope="col">狀態</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" class="summary">
+            <th role="rowheader" scope="rowgroup" rowspan="9" class="group group-nowrap project">MES<br>（現場管理）</th>
+            <th role="rowheader" scope="rowgroup" rowspan="9" class="group group-nowrap">MES現場管理<br><span class="mes-module-detail">&nbsp;- 客製化項目（2/2）</span></th>
+            <th role="rowheader" scope="row" class="item">彙總：第10～17項 · 共8項</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="note">5項已完成；包裝外箱標籤預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成5/8項</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">10. 報工自定義【批量】與【支號】並且增加【報廢數】欄位與雙欄位輸入</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">已完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">11. （44-（2）G案客戶特殊出貨外箱標籤列印、（3）庫卡客戶特殊標籤）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending"><span>MES抓資料使用API<br>給bartender印標籤</span></span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">12. （45-工單入庫單列印及批次入庫作業）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">已完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">13. （50-包裝外箱標籤）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">預計12/20</td>
+            <td role="cell" data-label="狀態"><span class="status status-pending"><span>MES抓資料使用API<br>給bartender印標籤</span></span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">14. （51-繳庫單列印）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">15. （52-掃描繳庫單做移倉發貨）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">11/30</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item item-long">16. （67-拋轉MES或NXN需要的資訊至外部之一套系統，如人時、機時、數量、良品、不良品、報廢數等現場蒐集之相關資訊）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">已完成</td>
+            <td role="cell" data-label="狀態"><span class="status">已完成</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row" class="item">17. （71-委外採單（派工單）列印）</th>
+            <td role="cell" data-label="時程區間" class="date">12/14~12/25</td>
+            <td role="cell" data-label="討論時間">—</td>
+            <td role="cell" data-label="開發完成" class="completion">—</td>
+            <td role="cell" data-label="狀態" class="status-cell-wide"><span class="status status-pending"><span>於第8項相同<br>（真的有委外才會列出來）</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="page-7" class="table-section" aria-labelledby="schedule-title">
+      <table class="schedule-table">
+        <caption id="schedule-title">教育訓練與整測時程表</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="date">日期</th>
+            <th scope="col">項目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="date">12/21</th>
+            <td class="training">教育訓練</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/22</th>
+            <td class="training">教育訓練</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/23</th>
+            <td class="training">教育訓練</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/24</th>
+            <td class="testing">整測</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/28</th>
+            <td class="testing">整測</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/29</th>
+            <td class="testing">整測</td>
+          </tr>
+          <tr>
+            <th scope="row" class="date">12/30</th>
+            <td class="testing">整測</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
